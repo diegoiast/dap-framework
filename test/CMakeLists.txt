@@ -8,3 +8,4 @@ endfunction()
 
 dap_test(message_reader_test)
 dap_test(utf8_test)
+dap_test(types_test)

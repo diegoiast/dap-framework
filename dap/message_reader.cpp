@@ -102,8 +102,6 @@ void MessageReader::skip(std::size_t count) {
 
 void MessageReader::consume(std::size_t count) { position += count; }
 
-std::string_view MessageReader::unread() const {
-    return std::string_view(buffer).substr(position);
-}
+std::string_view MessageReader::unread() const { return std::string_view(buffer).substr(position); }
 
 } // namespace dap

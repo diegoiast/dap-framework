@@ -33,6 +33,8 @@ endif()
 add_library(dap STATIC
     dap/message_reader.cpp
     dap/message_reader.h
+    dap/types.cpp
+    dap/types.h
     dap/utf8.cpp
     dap/utf8.h
 )

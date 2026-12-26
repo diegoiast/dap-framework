@@ -13,16 +13,22 @@ TEST(validTextDoesNotChange) {
 }
 
 TEST(badBytesAreReplaced) {
-    CHECK_EQUAL(toValidUtf8("a\xFF" "b"), "a" BAD "b");
-    CHECK_EQUAL(toValidUtf8("a\x80" "b"), "a" BAD "b");
-    CHECK_EQUAL(toValidUtf8("\xD7" "b"), BAD "b");
+    CHECK_EQUAL(toValidUtf8("a\xFF"
+                            "b"),
+                "a" BAD "b");
+    CHECK_EQUAL(toValidUtf8("a\x80"
+                            "b"),
+                "a" BAD "b");
+    CHECK_EQUAL(toValidUtf8("\xD7"
+                            "b"),
+                BAD "b");
     CHECK_EQUAL(toValidUtf8("\xE2\x82"), BAD BAD);
 }
 
 TEST(forbiddenSequencesAreReplaced) {
-    CHECK_EQUAL(toValidUtf8("\xC0\x80"), BAD BAD);             // overlong
-    CHECK_EQUAL(toValidUtf8("\xE0\x80\x80"), BAD BAD BAD);     // overlong
-    CHECK_EQUAL(toValidUtf8("\xED\xA0\x80"), BAD BAD BAD);     // surrogate
+    CHECK_EQUAL(toValidUtf8("\xC0\x80"), BAD BAD);                 // overlong
+    CHECK_EQUAL(toValidUtf8("\xE0\x80\x80"), BAD BAD BAD);         // overlong
+    CHECK_EQUAL(toValidUtf8("\xED\xA0\x80"), BAD BAD BAD);         // surrogate
     CHECK_EQUAL(toValidUtf8("\xF4\x90\x80\x80"), BAD BAD BAD BAD); // above U+10FFFF
 }
 
