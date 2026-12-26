@@ -31,6 +31,8 @@ if(NOT TARGET nlohmann_json::nlohmann_json)
 endif()
 
 add_library(dap STATIC
+    dap/client.cpp
+    dap/client.h
     dap/message_reader.cpp
     dap/message_reader.h
     dap/types.cpp
