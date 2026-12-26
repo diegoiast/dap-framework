@@ -115,8 +115,8 @@ TEST(brokenResponseIsAnError) {
         CHECK(result.error().kind == dap::Error::Kind::InvalidResponse);
         message = result.error().message;
     });
-    session.respond(1, R"({"threads": [{"id": 1}]})");
-    CHECK_EQUAL(message, "threads: missing field: name");
+    session.respond(1, R"({"threads": [{"name": "main"}]})");
+    CHECK_EQUAL(message, "threads: missing field: id");
 }
 
 TEST(responseWithoutSuccessIsAnError) {

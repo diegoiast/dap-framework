@@ -50,7 +50,7 @@ constexpr auto fields(const Breakpoint *) {
 }
 
 constexpr auto fields(const Thread *) {
-    return std::tuple(mandatory("id", &Thread::id), mandatory("name", &Thread::name));
+    return std::tuple(mandatory("id", &Thread::id), field("name", &Thread::name));
 }
 
 constexpr auto fields(const StackFrame *) {

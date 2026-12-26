@@ -56,6 +56,7 @@ struct Breakpoint {
 
 struct Thread {
     Integer id = 0;
+    /// Empty if the adapter has no name for it: gdb does not send the field then.
     std::string name;
 };
 

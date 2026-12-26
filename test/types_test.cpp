@@ -85,6 +85,7 @@ TEST(missingFieldsWithADefault) {
     CHECK_EQUAL(parse<dap::StackFrame>(R"({"id": 1, "name": "f", "line": 2})").column, 0);
     CHECK_EQUAL(parse<dap::Variable>(R"({"name": "a", "value": "1"})").variablesReference, 0);
     CHECK_EQUAL(parse<dap::Breakpoint>("{}").verified, false);
+    CHECK_EQUAL(parse<dap::Thread>(R"({"id": 2})").name, "");
 }
 
 TEST(unknownFieldsAndValues) {
@@ -98,7 +99,7 @@ TEST(bigNumbers) {
 }
 
 TEST(errorsHaveTheNameOfTheField) {
-    CHECK_EQUAL(errorOf<dap::Thread>(R"({"id": 1})"), "missing field: name");
+    CHECK_EQUAL(errorOf<dap::Scope>(R"({"variablesReference": 1})"), "missing field: name");
     CHECK_EQUAL(errorOf<dap::Thread>(R"({"id": null, "name": "a"})"), "missing field: id");
     CHECK_EQUAL(errorOf<dap::Thread>("[]"), "not a JSON object");
     CHECK_EQUAL(errorOf<dap::StackTraceResponse>(R"({"stackFrames": [{"id": 1}]})"),
