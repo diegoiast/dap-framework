@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows, MSVC
+            os: windows-latest
+          - name: Windows, MinGW
+            os: windows-latest
+            options: -G "MinGW Makefiles" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+          - name: Linux, GCC
+            os: ubuntu-latest
+            options: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+          - name: Linux, Clang, sanitizers
+            os: ubuntu-latest
+            options: -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DDAP_SANITIZE=ON
+          - name: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install gdb
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y gdb
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DDAP_BUILD_TESTS=ON -DDAP_BUILD_EXAMPLES=ON ${{ matrix.options }}
+      - name: Build
+        run: cmake --build build --config Debug --parallel 2
+      - name: Test
+        run: ctest --test-dir build -C Debug --output-on-failure
+
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y cmake
+          run: |
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DDAP_BUILD_TESTS=ON -DDAP_BUILD_EXAMPLES=ON
+            cmake --build build --parallel 2
+            ctest --test-dir build --output-on-failure
