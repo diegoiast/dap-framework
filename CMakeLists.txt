@@ -4,6 +4,7 @@ project(dap-framework VERSION 0.1.0 LANGUAGES C CXX)
 option(DAP_BUILD_PROCESS "Build dap-process, which starts debug adapters" OFF)
 option(DAP_BUILD_EXAMPLES "Build the examples (also builds dap-process)" OFF)
 option(DAP_BUILD_TESTS "Build the tests (also builds dap-process)" OFF)
+option(DAP_BUNDLED_JSON "Use the bundled nlohmann/json, OFF to use find_package()" ON)
 option(DAP_SANITIZE "Use the address and undefined behavior sanitizers" OFF)
 
 if(DAP_SANITIZE)
@@ -26,9 +27,15 @@ endfunction()
 # Use the nlohmann/json of the parent project if it has one, as two versions in a program
 # are a problem
 if(NOT TARGET nlohmann_json::nlohmann_json)
-    add_library(dap-json INTERFACE)
-    target_include_directories(dap-json SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
-    add_library(nlohmann_json::nlohmann_json ALIAS dap-json)
+    if(DAP_BUNDLED_JSON)
+        add_library(dap-json INTERFACE)
+        target_include_directories(dap-json SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+        add_library(nlohmann_json::nlohmann_json ALIAS dap-json)
+    else()
+        find_package(nlohmann_json REQUIRED)
+        # The parent project links to it through dap, so it must see it too
+        set_target_properties(nlohmann_json::nlohmann_json PROPERTIES IMPORTED_GLOBAL TRUE)
+    endif()
 endif()
 
 add_library(dap STATIC

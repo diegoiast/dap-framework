@@ -4,8 +4,11 @@ A C++20 library for talking to debuggers, using the
 [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/) (DAP). It is the
 client side: the part which an IDE or an editor needs to use gdb, lldb and others.
 
-- Standard C++. The only dependency is [nlohmann/json](https://github.com/nlohmann/json), which
-  is bundled.
+- Standard C++. The client needs only [nlohmann/json](https://github.com/nlohmann/json), which is
+  bundled. You can also use your own copy.
+- Optional: `dap::process` starts the debug adapter for you. It uses
+  [reproc](https://github.com/DaanDeMeyer/reproc), which is also bundled. Without it, use the
+  process class of your framework, such as `QProcess`.
 - Messages are structs, not raw JSON.
 - No threads and no I/O: bytes in, bytes out. It fits in any event loop.
 - Every request gets exactly one answer, also when the debugger crashes.
@@ -46,8 +49,14 @@ add_subdirectory(dap-framework)
 target_link_libraries(my-program PRIVATE dap::dap)
 ```
 
-If the target `nlohmann_json::nlohmann_json` already exists, it is used instead of the bundled
-copy.
+To use your own version of nlohmann/json, do one of these before `add_subdirectory()`:
+
+- Define the target `nlohmann_json::nlohmann_json`, for example with `FetchContent` or
+  `find_package()`. If it exists, it is always used.
+- Set `DAP_BUNDLED_JSON` to `OFF`. The library then calls `find_package(nlohmann_json REQUIRED)`,
+  and never uses the bundled copy.
+
+It is tested with version 3.12.0.
 
 | Target | Contents |
 | --- | --- |
@@ -59,6 +68,7 @@ copy.
 | `DAP_BUILD_PROCESS` | `OFF` | Build `dap::process` |
 | `DAP_BUILD_EXAMPLES` | `OFF` | Build the examples, and `dap::process` |
 | `DAP_BUILD_TESTS` | `OFF` | Build the tests, and `dap::process` |
+| `DAP_BUNDLED_JSON` | `ON` | Use the bundled nlohmann/json, if the target does not exist yet |
 | `DAP_SANITIZE` | `OFF` | Use the address and undefined behavior sanitizers (GCC and Clang) |
 
 ## Building and testing
