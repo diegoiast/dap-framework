@@ -1,0 +1,10 @@
+function(dap_test name)
+    add_executable(${name} ${name}.cpp test.h)
+    target_link_libraries(${name} PRIVATE dap)
+    dap_target_options(${name})
+    add_test(NAME ${name} COMMAND ${name})
+    set_tests_properties(${name} PROPERTIES TIMEOUT 60)
+endfunction()
+
+dap_test(message_reader_test)
+dap_test(utf8_test)
